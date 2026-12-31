@@ -99,9 +99,70 @@ def classify(title):
 
 
 def extract_subject(title):
- text = re.sub(r"\s+", " ", str(title or "")).strip()
- # The official compound title usually places the act's subject in quotation marks.
- match = re.search(r'["«](.+)["»]', text)
+ text=re.sub(r"\s+"," ",str(title or "")).strip()
+ match=re.search(r'["«](.+)["»]',text)
+ if match:
+  return match.group(1).strip().strip('"«» ')[:900]
+ return text[:900]
+
+def describe_subject(subject,kind):
+ s=re.sub(r"\s+"," ",str(subject or "")).strip().rstrip(".")
+ if not s:
+  return "Краткое описание отсутствует: официальный заголовок не содержит отдельного предмета."
+ lower=s.lower()
+ rules=[
+  ("о внесении изменений в ","Акт вносит изменения в "),
+  ("об изменении ","Акт изменяет "),
+  ("о признании утратившими силу ","Акт признаёт утратившими силу "),
+  ("об утверждении ","Акт посвящён утверждению "),
+  ("о утверждении ","Акт посвящён утверждению "),
+  ("об установлении ","Акт устанавливает "),
+  ("о установлении ","Акт устанавливает "),
+  ("об определении ","Акт определяет "),
+  ("о назначении ","Акт посвящён назначению "),
+  ("о присвоении ","Акт посвящён присвоению "),
+  ("о создании ","Акт посвящён созданию "),
+  ("об образовании ","Акт посвящён образованию "),
+  ("о проведении ","Акт посвящён проведению "),
+  ("о мерах ","Акт посвящён мерам "),
+ ]
+ for prefix,description in rules:
+  if lower.startswith(prefix):
+   return (description+s[len(prefix):].strip().rstrip(".")+".")[:1100]
+ return ("По официальному названию акт посвящён следующему вопросу: "+s+".")[:1100]
+
+def infer_scope(subject):
+ s=str(subject or "").lower().replace("ё","е")
+ checks=[
+  (("труд","работник","работодател","рабочего времени","заработн"),"Труд и занятость"),
+  (("налог","налогоплатель","сборов"),"Налоги и сборы"),
+  (("бюджет","казнач","межбюджет"),"Бюджет и государственные финансы"),
+  (("образован","обучающ","образователь"),"Образование"),
+  (("медицин","здравоохран","лекарств","санитар"),"Здравоохранение"),
+  (("транспорт","автомобил","дорожн","железнодорож","авиац"),"Транспорт"),
+  (("жилищ","жилого помещ","коммуналь"),"Жильё и ЖКХ"),
+  (("земель","земельного участка","сельскохозяйствен"),"Земельные отношения"),
+  (("персональных данных","персональн","информационн","цифров"),"Информация и цифровая сфера"),
+  (("закуп","электронной площад","контрактной систем"),"Государственные закупки"),
+  (("гражданск","договор","собственност","обязательств"),"Гражданские и имущественные отношения"),
+  (("уголов","преступлен","наказан","административн"),"Ответственность и правонарушения"),
+  (("миграц","иностранных граждан","гражданств"),"Миграция и гражданство"),
+  (("государственн","госслуж","должност","назначени","комисси"),"Государственное управление и служба"),
+  (("пенси","социальн","пособ","инвалид"),"Социальная политика"),
+  (("экологи","природ","лес","водн"),"Природные ресурсы и экология"),
+ ]
+ found=[label for needles,label in checks if any(n in s for n in needles)]
+ return found[:4] or ["Предмет определяется официальным названием; подробности — в тексте акта"]
+
+def expected_issuer(kind):
+ return {
+  "Федеральный закон":"Федеральное Собрание Российской Федерации; закон подписывается Президентом РФ",
+  "Федеральный конституционный закон":"Федеральное Собрание Российской Федерации; закон подписывается Президентом РФ",
+  "Указ Президента":"Президент Российской Федерации",
+  "Постановление Правительства":"Правительство Российской Федерации"
+ }.get(kind,"См. официальную карточку документа")
+
+def normalize_act(row):
  title=val(row,"complexName","title","name","documentName","DocumentName")
  typ=classify(title)
  if not title or not typ: return None
@@ -115,17 +176,44 @@ def extract_subject(title):
  def positive(*names):
   try: return int(val(row,*names,default="0"))>0
   except Exception: return False
+ def text_value(*names):
+  return val(row,*names,default="")
+ subject=extract_subject(title)
+ pages=text_value("pagesCount","PagesCount")
+ minjust_no=text_value("jdRegNumber","JdRegNumber")
+ minjust_date=iso(text_value("jdRegDate","JdRegDate"))
+ pdf_length=text_value("pdfFileLength","PdfFileLength")
+ zip_length=text_value("zipFileLength","ZipFileLength")
  encoded=urllib.parse.quote(eo)
+ summary=describe_subject(subject,typ[0])
+ scope=infer_scope(subject)
+ characteristics={
+  "Вид документа":typ[0],
+  "Издавший орган":expected_issuer(typ[0]),
+  "Номер документа":number or "Не указан в карточке",
+  "Дата подписания":docdate or "Не указана",
+  "Дата официального опубликования":pubdate or "Не указана",
+  "Номер электронного опубликования":eo or "Не указан",
+  "Количество страниц":pages or "Нет данных",
+  "Регистрация в Минюсте":(minjust_no+(" от "+minjust_date if minjust_date else "")) if minjust_no else "Сведения не указаны",
+  "Файл официального текста":"PDF доступен" if positive("pdfFileLength","PdfFileLength") else ("ZIP доступен" if positive("zipFileLength","ZipFileLength") else "Файл не указан в метаданных")
+ }
  return {
   "id":"pravo-"+(eo or re.sub(r"\W+","-",title.lower())[:70]),
-  "title":title,"type":typ[0],"category":typ[1],"number":number,
+  "eoNumber":eo,"title":title,"subject":subject,"type":typ[0],"category":typ[1],"number":number,
   "documentDate":docdate,"publishedAt":pubdate,
+  "shortDescription":summary,"description":summary,"summaryBasis":"official_title",
+  "summaryNotice":"Краткое описание составлено по официальному наименованию акта и не заменяет изучение полного текста.",
+  "scopeTags":scope,"characteristics":characteristics,"issuingAuthority":expected_issuer(typ[0]),
+  "pagesCount":pages,"minjustRegistrationNumber":minjust_no,"minjustRegistrationDate":minjust_date,
+  "pdfFileLength":pdf_length,"zipFileLength":zip_length,
   "officialUrl":PRAVO_HTTPS+"/Document/View/"+encoded if eo else PRAVO_HTTPS,
   "pdfUrl":PRAVO_HTTPS+"/File/Pdf?eoNumber="+encoded if eo and positive("pdfFileLength","PdfFileLength") else "",
   "textDownloadUrl":PRAVO_HTTPS+"/File/Zip?eoNumber="+encoded if eo and positive("zipFileLength","ZipFileLength") else "",
   "textAvailable":bool(positive("pdfFileLength","PdfFileLength") or positive("zipFileLength","ZipFileLength")),
   "sourceName":"Официальный интернет-портал правовой информации","sourceType":"official"
  }
+
 
 def fetch_legal():
  found={}
