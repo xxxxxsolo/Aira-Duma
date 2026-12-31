@@ -4,7 +4,7 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const root=$("#pageContent");
 const state={view:"home",lawId:"",meetingId:"",lawQuery:"",meetingQuery:"",category:"Все категории",period:24};
-let db={schemaVersion:3,catalog:[],laws:[],meetings:[],speeches:[],votes:[],bills:[],events:[],counts:{},sourceStatus:{},generatedAt:null,limitations:[]};
+let db={schemaVersion:4,catalog:[],laws:[],meetings:[],speeches:[],votes:[],bills:[],events:[],counts:{},sourceStatus:{},generatedAt:null,limitations:[]};
 let toastTimer;
 const labels={home:"Главная",laws:"Законы РФ",duma:"Госдума",updates:"Новые изменения",sources:"Источники",about:"О проекте"};
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -143,7 +143,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{if(e.target.id==="lawCategory"){state.category=e.target.value;render();}});
 $("#currentYear").textContent=new Date().getFullYear();
 function loadData(show){
- fetch("./data/aira-data.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(x=>{if(Number(x.schemaVersion)!==3)throw new Error("Версия файла данных не совпадает");db=x;render();if(show)toast("Снимок данных обновлён");}).catch(err=>{toast("Не удалось загрузить данные: "+err.message);console.error(err);});
+ fetch("./data/aira-data.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(x=>{if(Number(x.schemaVersion)!==4)throw new Error("Версия файла данных не совпадает");db=x;render();if(show)toast("Снимок данных обновлён");}).catch(err=>{toast("Не удалось загрузить данные: "+err.message);console.error(err);});
 }
 render();loadData(false);
 })();
