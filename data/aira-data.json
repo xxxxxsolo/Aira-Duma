@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": null,
+  "periodFrom": null,
+  "periodTo": null,
+  "catalog": [
+    {
+      "id": "constitution",
+      "title": "Конституция Российской Федерации",
+      "type": "Конституция",
+      "category": "Основы государства",
+      "catalogOnly": true,
+      "officialUrl": "https://publication.pravo.gov.ru/"
+    },
+    {
+      "id": "civil-code",
+      "title": "Гражданский кодекс Российской Федерации",
+      "type": "Кодекс",
+      "category": "Кодексы",
+      "catalogOnly": true,
+      "officialUrl": "https://publication.pravo.gov.ru/"
+    },
+    {
+      "id": "criminal-code",
+      "title": "Уголовный кодекс Российской Федерации",
+      "type": "Кодекс",
+      "category": "Кодексы",
+      "catalogOnly": true,
+      "officialUrl": "https://publication.pravo.gov.ru/"
+    },
+    {
+      "id": "labor-code",
+      "title": "Трудовой кодекс Российской Федерации",
+      "type": "Кодекс",
+      "category": "Кодексы",
+      "catalogOnly": true,
+      "officialUrl": "https://publication.pravo.gov.ru/"
+    },
+    {
+      "id": "tax-code",
+      "title": "Налоговый кодекс Российской Федерации",
+      "type": "Кодекс",
+      "category": "Кодексы",
+      "catalogOnly": true,
+      "officialUrl": "https://publication.pravo.gov.ru/"
+    },
+    {
+      "id": "family-code",
+      "title": "Семейный кодекс Российской Федерации",
+      "type": "Кодекс",
+      "category": "Кодексы",
+      "catalogOnly": true,
+      "officialUrl": "https://publication.pravo.gov.ru/"
+    }
+  ],
+  "laws": [],
+  "meetings": [],
+  "speeches": [],
+  "votes": [],
+  "bills": [],
+  "events": [],
+  "sources": {
+    "legalPortal": {
+      "name": "Официальный интернет-портал правовой информации",
+      "url": "https://publication.pravo.gov.ru/",
+      "type": "official"
+    },
+    "duma": {
+      "name": "Государственная Дума РФ",
+      "url": "https://duma.gov.ru/",
+      "type": "official"
+    },
+    "dumaboard": {
+      "name": "Dumaboard — независимый агрегатор открытых данных",
+      "url": "https://www.dumaboard.online/data",
+      "type": "aggregator"
+    }
+  },
+  "sourceStatus": {},
+  "counts": {
+    "laws": 0,
+    "catalog": 6,
+    "meetings": 0,
+    "speeches": 0,
+    "votes": 0,
+    "bills": 0,
+    "events": 0
+  },
+  "limitations": [
+    "Начальный каталог содержит навигационные карточки, а не полный текст законодательства.",
+    "Реальные данные появятся после первого успешного запуска сборщика."
+  ]
+}
