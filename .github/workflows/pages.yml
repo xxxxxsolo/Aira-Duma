@@ -30,7 +30,7 @@ jobs:
       - name: Validate data snapshot
         run: |
           python -m json.tool data/aira-data.json > /dev/null
-          python -c "import json; d=json.load(open('data/aira-data.json',encoding='utf-8')); assert d.get('schemaVersion') == 3; print(d.get('counts',{}))"
+          python -c "import json; d=json.load(open('data/aira-data.json',encoding='utf-8')); assert d.get('schemaVersion') == 4; print(d.get('counts',{}))"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
