@@ -101,7 +101,7 @@ def classify(title):
 def extract_subject(title):
  text = re.sub(r"\s+", " ", str(title or "")).strip()
  # The official compound title usually places the act's subject in quotation marks.
- match = re.search(r'["«](.+)["»]\s*
+ match = re.search(r'["«](.+)["»]', text)
  title=val(row,"complexName","title","name","documentName","DocumentName")
  typ=classify(title)
  if not title or not typ: return None
