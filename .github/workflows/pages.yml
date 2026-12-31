@@ -1,28 +1,36 @@
-name: Deploy Aira to GitHub Pages
-
+name: Update data and deploy Aira to GitHub Pages
 on:
   push:
     branches: ["main"]
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
-  group: "github-pages"
+  group: github-pages
   cancel-in-progress: true
-
 jobs:
-  deploy:
+  build-and-deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+      url: \${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build data snapshot
+        run: python scripts/update_data.py
+      - name: Validate data snapshot
+        run: |
+          python -m json.tool data/aira-data.json > /dev/null
+          python -c "import json; d=json.load(open('data/aira-data.json',encoding='utf-8')); assert d.get('schemaVersion') == 3; print(d.get('counts',{}))"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
