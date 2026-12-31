@@ -296,3 +296,14 @@ h3 { font: 700 13px/1.35 Manrope, sans-serif; margin-bottom: 6px; }
 .source-card p{color:var(--muted);font-size:10px;line-height:1.6}
 .source-card a{color:#8eb0fa;font-size:10px;overflow-wrap:anywhere}
 @media(max-width:720px){.source-grid{grid-template-columns:1fr}}
+
+/* Act summary and characteristics */
+.act-summary{padding:18px 19px;margin:0 0 20px;border:1px solid rgba(106,156,255,.2);border-radius:11px;background:linear-gradient(145deg,rgba(49,83,145,.17),rgba(17,26,45,.7))}
+.act-summary .eyebrow{margin-bottom:9px}
+.act-summary h2{font-size:16px;line-height:1.55;color:#e5edfc;font-weight:650;margin:0 0 10px}
+.act-summary p{margin:0;color:#9eacc2;font-size:10px;line-height:1.6}
+.act-characteristics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:4px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.015)}
+.act-characteristics .meta-line{min-width:0;gap:12px}
+.act-characteristics .meta-line strong{max-width:62%;overflow-wrap:anywhere}
+.act-check-list{margin:0;padding-left:18px;color:#a1afc5;font-size:11px;line-height:1.8}
+@media(max-width:720px){.act-characteristics{grid-template-columns:1fr}}
