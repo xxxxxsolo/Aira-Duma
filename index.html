@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Aira — понятный обзор законодательства России и работы Государственной Думы." />
+  <title>Aira — законодательство и Госдума</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#home" aria-label="Aira — главная">
+        <span class="brand-mark">A</span>
+        <span class="brand-copy"><strong>Aira</strong><small>ПРАВО И ПАРЛАМЕНТ</small></span>
+      </a>
+
+      <div class="sidebar-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <button class="nav-link active" data-view="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+        <button class="nav-link" data-view="laws"><span class="nav-icon">▤</span><span>Законы РФ</span><span class="nav-count">06</span></button>
+        <button class="nav-link" data-view="duma"><span class="nav-icon">▥</span><span>Госдума</span></button>
+        <button class="nav-link" data-view="updates"><span class="nav-icon">♧</span><span>Новые изменения</span><span class="nav-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">ИНФОРМАЦИЯ</div>
+      <nav class="main-nav" aria-label="Дополнительная навигация">
+        <button class="nav-link" data-view="sources"><span class="nav-icon">◎</span><span>Источники</span></button>
+        <button class="nav-link" data-view="about"><span class="nav-icon">ⓘ</span><span>О проекте</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><span class="status-pulse"></span><span>Интерфейс работает</span></div>
+        <div class="sidebar-version">Aira · прототип 0.1.0</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Открыть меню">☰</button>
+        <div class="breadcrumbs"><span>Рабочее пространство</span><b>/</b><strong id="breadcrumbCurrent">Главная</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search" for="globalSearch">
+            <span class="search-symbol">⌕</span>
+            <input id="globalSearch" type="search" placeholder="Поиск по Aira..." autocomplete="off" />
+            <kbd>⌘ K</kbd>
+          </label>
+          <div class="notification-wrap">
+            <button class="icon-button notification-button" id="notificationButton" aria-label="Уведомления" aria-expanded="false">
+              <span>♧</span><i id="notificationDot"></i>
+            </button>
+            <div class="notification-popover hidden" id="notificationPopover">
+              <div class="popover-head"><strong>Уведомления</strong><button class="text-button" id="markAllRead">Отметить прочитанными</button></div>
+              <div id="popoverNotifications"></div>
+              <button class="popover-all" data-go="updates">Открыть все изменения <span>→</span></button>
+            </div>
+          </div>
+          <div class="avatar" title="Гость">Г</div>
+        </div>
+      </header>
+
+      <div class="prototype-banner">
+        <span class="banner-icon">ⓘ</span>
+        <span><strong>Предварительная версия.</strong> Данные законов, заседаний и голосований пока демонстрационные. Официальные источники будут подключены отдельно.</span>
+        <button class="banner-close" id="dismissBanner" aria-label="Скрыть уведомление">×</button>
+      </div>
+
+      <div class="page-content" id="pageContent" aria-live="polite"></div>
+
+      <footer class="site-footer">
+        <span>© <span id="currentYear"></span> Aira</span>
+        <span>Информационный проект. Не является юридической консультацией.</span>
+        <span class="footer-links"><a href="https://pravo.gov.ru/" target="_blank" rel="noopener">Правовая информация ↗</a><a href="https://duma.gov.ru/" target="_blank" rel="noopener">Государственная Дума ↗</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
